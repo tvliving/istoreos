@@ -140,7 +140,7 @@ jobs:
                            cudy_m3000-v1 glinet_gl-mt3000 jcg_q30-pro xiaomi_mi-router-ax3000t
                            xiaomi_mi-router-wr30u-stock qihoo_360t7 h3c_magic-nx30-pro netis_nx30v2
                            zbtlink_zbt-z8103ax huasifei_wh3000-pro-nand imou_hx21 nokia_ea0326gmp""".split(),
-              "MT7986": """glinet_gl-mt6000 xiaomi_redmi-router-ax6000-stock netcore_n60 netcore_n60-pro
+              "MT7986": """glinet_gl-mt6000 xiaomi_redmi-router-ax6000-ubootmod netcore_n60 netcore_n60-pro
                            jdcloud_re-cp-03 asus_tuf-ax4200 tplink_tl-xdr6088 tplink_tl-xdr6086
                            bananapi_bpi-r3 bananapi_bpi-r3-mini jiorouter_ax6000-jidu6101 asiarf_ap7986-003""".split(),
           }
