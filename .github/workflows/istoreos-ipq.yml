@@ -454,8 +454,25 @@ jobs:
           fi
 
       - name: 预下载软件包
+        env:
+          # download.pl 原生支持 CURL_OPTIONS/WGET_OPTIONS；限制单次传输时长与低速阈值，
+          # 避免 OpenWrt 源站偶发限速/挂起时 make download 长时间卡死（ath11k-firmware 42MB / legacy 90MB）
+          CURL_OPTIONS: "--max-time 240 --speed-time 30 --speed-limit 8192 --retry 2"
+          WGET_OPTIONS: "--timeout=30 --tries=2"
+          GIT_TERMINAL_PROMPT: "0"
+          GIT_HTTP_LOW_SPEED_LIMIT: "8192"
+          GIT_HTTP_LOW_SPEED_TIME: "60"
         run: |
-          make download -j8 || echo "::warning::make download 有失败项，构建时会重试"
+          ok=0
+          for i in 1 2 3; do
+            if timeout -k 15 900 make download -j8; then ok=1; break; fi
+            echo "::warning::make download 第 $i 次失败或超时，清理未完成的下载后重试"
+            find dl tmp/dl -type f \( -name '*.dl' -o -name '*.hash' \) -delete 2>/dev/null || true
+            sleep 5
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::warning::make download 三次均未全成功，构建阶段会按包重试"
+          fi
 
       - name: 编译
         run: |
