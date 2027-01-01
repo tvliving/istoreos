@@ -161,6 +161,12 @@ jobs:
           # argon 兜底（defconfig 之后写回，不再 defconfig）
           grep -q '^CONFIG_PACKAGE_luci-theme-argon=y$' .config \
             || echo 'CONFIG_PACKAGE_luci-theme-argon=y' >> .config
+          # TARGET_PER_DEVICE_ROOTFS=y 下手工关闭其余机型后，手工写回的 DEVICE_*=y 不会
+          # 自动把 DEVICE_PACKAGES 编成 ipk，apk add 阶段会报 no such package；显式选入。
+          for p in kmod-mt7603 kmod-mt7615e kmod-mt7663-firmware-ap \
+                   kmod-mt7915e kmod-mt7915-firmware kmod-usb3; do
+            grep -q "^CONFIG_PACKAGE_${p}=m$" .config || echo "CONFIG_PACKAGE_${p}=m" >> .config
+          done
           echo '===== 校验 ====='
           for d in qihoo_t5g qihoo_t6m; do
             grep -q "^CONFIG_TARGET_DEVICE_ramips_mt7621_DEVICE_${d}=y$" .config \
