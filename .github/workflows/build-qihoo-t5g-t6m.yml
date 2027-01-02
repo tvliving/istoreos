@@ -144,6 +144,26 @@ jobs:
           CONFIG_PACKAGE_luci-theme-argon=y
           CONFIG_PACKAGE_libmbedtls=y
           CONFIG_PACKAGE_libustream-mbedtls=y
+          # mt76 依赖链与内核 RELAY 必须在 make defconfig 之前写入，让 Kconfig
+          # 自动解析 kmod-mt76-core / kmod-mt76-connac / kmod-mt7615-common 等
+          # 隐藏依赖；defconfig 之后手工追加 =m 会出现 config out of sync 与
+          # modpost undefined symbol（mt76_connac_* / relay_open / relay_reset）。
+          CONFIG_RELAY=y
+          CONFIG_PACKAGE_kmod-cfg80211=m
+          CONFIG_PACKAGE_kmod-mac80211=m
+          CONFIG_PACKAGE_kmod-crypto-cmac=m
+          CONFIG_PACKAGE_kmod-crypto-ccm=m
+          CONFIG_PACKAGE_kmod-crypto-gcm=m
+          CONFIG_PACKAGE_kmod-mt7603=m
+          CONFIG_PACKAGE_kmod-mt7615e=m
+          CONFIG_PACKAGE_kmod-mt7663-firmware-ap=m
+          CONFIG_PACKAGE_kmod-mt7915e=m
+          CONFIG_PACKAGE_kmod-mt7915-firmware=m
+          CONFIG_PACKAGE_kmod-usb3=m
+          CONFIG_PACKAGE_iw=y
+          CONFIG_PACKAGE_iwinfo=y
+          CONFIG_PACKAGE_wifi-scripts=y
+          CONFIG_PACKAGE_wireless-regdb=y
           CFG
           sed -i 's/^          //' .config
           make defconfig
