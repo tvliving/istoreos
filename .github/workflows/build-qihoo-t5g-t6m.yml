@@ -181,18 +181,18 @@ jobs:
           # argon 兜底（defconfig 之后写回，不再 defconfig）
           grep -q '^CONFIG_PACKAGE_luci-theme-argon=y$' .config \
             || echo 'CONFIG_PACKAGE_luci-theme-argon=y' >> .config
-          # TARGET_PER_DEVICE_ROOTFS=y 下手工关闭其余机型后，手工写回的 DEVICE_*=y 不会
-          # 自动把 DEVICE_PACKAGES 编成 ipk，apk add 阶段会报 no such package；显式选入。
-          # mt76 的 STAMP_CONFIGURED_DEPENDS 依赖 mac80211 生成的 backport/autoconf.h；
-          # defconfig 之后手工写回 =m 不会自动解析依赖，需同时显式选入 mac80211 依赖链。
+          # 确认 defconfig 已解析全部 mt76/mac80211 依赖，不再在 defconfig 后追加符号
           for p in kmod-cfg80211 kmod-mac80211 kmod-crypto-cmac kmod-crypto-ccm \
                    kmod-crypto-gcm kmod-mt7603 kmod-mt7615e kmod-mt7663-firmware-ap \
                    kmod-mt7915e kmod-mt7915-firmware kmod-usb3; do
-            grep -q "^CONFIG_PACKAGE_${p}=m$" .config || echo "CONFIG_PACKAGE_${p}=m" >> .config
+            grep -qE "^CONFIG_PACKAGE_${p}=[my]$" .config \
+              || { echo "::error::依赖包 ${p} 未由 defconfig 解析"; exit 1; }
           done
           for p in iw iwinfo wifi-scripts wireless-regdb; do
-            grep -q "^CONFIG_PACKAGE_${p}=y$" .config || echo "CONFIG_PACKAGE_${p}=y" >> .config
+            grep -q "^CONFIG_PACKAGE_${p}=y$" .config \
+              || { echo "::error::必需包 ${p} 未由 defconfig 解析"; exit 1; }
           done
+          grep -q '^CONFIG_RELAY=y$' .config || { echo "::error::CONFIG_RELAY 未生效"; exit 1; }
           echo '===== 校验 ====='
           for d in qihoo_t5g qihoo_t6m; do
             grep -q "^CONFIG_TARGET_DEVICE_ramips_mt7621_DEVICE_${d}=y$" .config \
